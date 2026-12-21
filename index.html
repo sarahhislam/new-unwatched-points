@@ -22,6 +22,7 @@
       --border: #2a3763;
       --green: #4ade80;
       --yellow: #facc15;
+      --red: #f87171;
       --crimson: #5b1e32;
       --accent-rose: #f472b6;
       --accent-teal: #2dd4bf;
@@ -91,6 +92,8 @@
     .btn-primary:hover { background: var(--quietude); }
     .btn-outline { background: transparent; color: #fff; border-color: var(--sky); }
     .btn-outline:hover { background: rgba(183, 209, 234, 0.14); }
+    .btn-danger { background: rgba(248, 113, 113, 0.18); color: var(--red); border-color: var(--red); }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.3); }
     .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.8rem; }
 
     main { padding: 2rem 0 3.5rem; }
@@ -136,6 +139,27 @@
     }
     .prize-card.dc { border-top: 4px solid var(--green); }
     .prize-card.top5 { border-top: 4px solid var(--yellow); }
+
+    .strike-card {
+      background: #090d1c;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+    .strike-card.freeze {
+      border-left-color: #60a5fa;
+    }
+    .strike-label {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--red);
+      margin-bottom: 0.25rem;
+    }
+    .strike-card.freeze .strike-label {
+      color: #60a5fa;
+    }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
@@ -205,9 +229,28 @@
     .zone-dc { background: var(--green); color: #090d1c; }
     .zone-top5 { background: var(--yellow); color: #090d1c; }
     .zone-climb { background: #2a3763; color: #dbeafe; }
+    .zone-freeze { background: #60a5fa; color: #090d1c; }
+
+    .strike-pips {
+      display: inline-flex;
+      gap: 0.24rem;
+      align-items: center;
+    }
+    .pip {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: transparent;
+    }
+    .pip.on {
+      background: var(--red);
+      border-color: var(--red);
+      box-shadow: 0 0 6px rgba(248, 113, 113, 0.7);
+    }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
     th, td {
       padding: 0.72rem 0.75rem;
       text-align: left;
@@ -329,6 +372,7 @@
         <a href="#prizes" class="btn btn-outline btn-sm">Prizes</a>
         <a href="#points-menu" class="btn btn-outline btn-sm">Points Menu</a>
         <a href="#bonuses" class="btn btn-outline btn-sm">Multipliers</a>
+        <a href="#strikes" class="btn btn-outline btn-sm">5-Strike System</a>
         <a href="#leaderboard" class="btn btn-primary btn-sm">Live Board</a>
       </nav>
     </div>
@@ -431,6 +475,39 @@
       </div>
     </section>
 
+    <section id="strikes" class="section card">
+      <span class="eyebrow">ACCOUNTABILITY WITHOUT PERMANENTLY BANNING ANYONE</span>
+      <h2>5-Strike System (Points Freeze)</h2>
+      <p class="muted" style="margin-bottom: 0.85rem;">
+        Missing a meeting or deadline is only okay with a valid excuse sent ahead of time. We are giving everyone access to serious networks, so do not flake on content. Strikes are public on the leaderboard and can be cleared after 30 strike-free days or by doing an approved make-up task.
+      </p>
+      <div class="grid-5">
+        <div class="strike-card">
+          <div class="strike-label">Strike 1: Warning</div>
+          <p class="muted">Friendly heads-up. No points lost yet, just a quick reset.</p>
+        </div>
+        <div class="strike-card">
+          <div class="strike-label">Strike 2: -25 Pts</div>
+          <p class="muted">25 points deducted from your total (never drops below 0).</p>
+        </div>
+        <div class="strike-card">
+          <div class="strike-label">Strike 3: -50 Pts</div>
+          <p class="muted">50 points deducted plus a quick 1-on-1 check-in with Sarah or Esosa.</p>
+        </div>
+        <div class="strike-card">
+          <div class="strike-label">Strike 4: -75 Pts</div>
+          <p class="muted">75 points deducted plus paused from new Sunday guest slots until a strike is cleared.</p>
+        </div>
+        <div class="strike-card freeze">
+          <div class="strike-label">Strike 5: Points Freeze</div>
+          <p class="muted">Points are frozen (no new points earned) until at least 1 strike is cleared. No permanent removal from the DC trip.</p>
+        </div>
+      </div>
+      <p class="muted" style="margin-top: 0.9rem;">
+        <strong>How to clear a strike:</strong> Stay strike-free for <strong>30 days</strong> to auto-clear 1 strike, or complete an approved <strong>make-up task</strong> (like editing a backlog clip, filing an extra FOIA, or covering a missed roundtable spot) to clear 1 strike right away.
+      </p>
+    </section>
+
     <section class="section card">
       <span class="eyebrow">LEVEL UP AS YOU CLIMB</span>
       <h2>Rank Tiers</h2>
@@ -482,8 +559,9 @@
               <th>Track / Chapter</th>
               <th>Tier</th>
               <th>Points</th>
+              <th>Strikes (Max 5)</th>
               <th>Latest Action</th>
-              <th>Prize Zone</th>
+              <th>Status / Prize Zone</th>
             </tr>
           </thead>
           <tbody id="lb-body"></tbody>
@@ -510,6 +588,25 @@
           </select>
         </label>
         <button type="submit" class="btn btn-primary">Add Points</button>
+      </form>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;" />
+      <h3 style="margin-bottom:0.65rem;">Admin: Log or Clear a Strike</h3>
+      <form id="strike-form" class="form-grid">
+        <label class="field">Name
+          <input type="text" id="st-name" placeholder="e.g., Maya" required />
+        </label>
+        <label class="field">Reason / Make-Up Task
+          <input type="text" id="st-reason" placeholder="e.g., Missed deadline or 30-day reset" required />
+        </label>
+        <label class="field">Action
+          <select id="st-action">
+            <option value="add">Add 1 Strike</option>
+            <option value="clear-one">Clear 1 Strike (Make-up / 30 days)</option>
+            <option value="clear-all">Clear All Strikes</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-danger">Update Strike</button>
       </form>
     </section>
   </main>
@@ -577,11 +674,11 @@
       });
     });
 
-    const STORAGE_KEY = "unwatched_points_site_v1";
+    const STORAGE_KEY = "unwatched_points_site_v3";
     let members = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
-      { name: "Open Spot #1", school: "Claim this slot", points: 0, latest: "File a FOIA to start" },
-      { name: "Open Spot #2", school: "Claim this slot", points: 0, latest: "Publish on Substack" },
-      { name: "Open Spot #3", school: "Claim this slot", points: 0, latest: "Speak at council" }
+      { name: "Open Spot #1", school: "Claim this slot", points: 0, strikes: 0, latest: "File a FOIA to start" },
+      { name: "Open Spot #2", school: "Claim this slot", points: 0, strikes: 0, latest: "Publish on Substack" },
+      { name: "Open Spot #3", school: "Claim this slot", points: 0, strikes: 0, latest: "Speak at council" }
     ];
 
     function getTier(pts) {
@@ -592,17 +689,25 @@
       return "Records Rookie";
     }
 
-    function getZone(rank) {
+    function getZone(rank, strikes) {
+      if (strikes >= 5) return { label: "Points Frozen (5/5)", cls: "zone-freeze" };
       if (rank <= 3) return { label: "DC Trip", cls: "zone-dc" };
       if (rank <= 5) return { label: "Top 5 Runner-Up", cls: "zone-top5" };
       return { label: "Climbing", cls: "zone-climb" };
+    }
+
+    function renderStrikePips(count = 0) {
+      const n = Math.max(0, Math.min(5, Number(count) || 0));
+      return `<span class="strike-pips" title="${n} of 5 strikes">${
+        [0, 1, 2, 3, 4].map((i) => `<span class="pip ${i < n ? "on" : ""}"></span>`).join("")
+      } <span class="muted" style="font-size:0.78rem; margin-left:0.2rem;">${n}/5</span></span>`;
     }
 
     function renderLeaderboard() {
       const sorted = [...members].sort((a, b) => b.points - a.points);
       document.getElementById("lb-body").innerHTML = sorted.slice(0, 10).map((m, i) => {
         const rank = i + 1;
-        const zone = getZone(rank);
+        const zone = getZone(rank, m.strikes || 0);
         return `
           <tr>
             <td><span class="rank-num">#${rank}</span></td>
@@ -610,6 +715,7 @@
             <td class="muted">${m.school}</td>
             <td><span class="badge badge-shared">${getTier(m.points)}</span></td>
             <td><span class="pts-num">${m.points}</span></td>
+            <td>${renderStrikePips(m.strikes || 0)}</td>
             <td class="muted">${m.latest || ""}</td>
             <td><span class="badge ${zone.cls}">${zone.label}</span></td>
           </tr>`;
@@ -626,12 +732,55 @@
 
       const existing = members.find((m) => m.name.toLowerCase() === name.toLowerCase());
       if (existing) {
+        if ((existing.strikes || 0) >= 5) {
+          alert(`${existing.name} is on a Points Freeze (5/5 strikes). Clear a strike with a make-up task or 30-day reset before adding new points.`);
+          return;
+        }
         existing.points += earned;
         existing.school = school || existing.school;
         existing.latest = `${label} (+${earned} pts)`;
       } else {
         members = members.filter((m) => !m.name.startsWith("Open Spot"));
-        members.push({ name, school, points: earned, latest: `${label} (+${earned} pts)` });
+        members.push({ name, school, points: earned, strikes: 0, latest: `${label} (+${earned} pts)` });
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+      renderLeaderboard();
+      e.target.reset();
+    });
+
+    document.getElementById("strike-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("st-name").value.trim();
+      const reason = document.getElementById("st-reason").value.trim();
+      const action = document.getElementById("st-action").value;
+      const existing = members.find((m) => m.name.toLowerCase() === name.toLowerCase());
+      if (!existing) {
+        alert(`Couldn't find "${name}" on the leaderboard yet. Log points for them first.`);
+        return;
+      }
+
+      if (action === "clear-all") {
+        existing.strikes = 0;
+        existing.latest = `All strikes cleared (${reason})`;
+      } else if (action === "clear-one") {
+        existing.strikes = Math.max(0, (existing.strikes || 0) - 1);
+        existing.latest = `Cleared 1 strike (${reason})`;
+      } else {
+        existing.strikes = Math.min(5, (existing.strikes || 0) + 1);
+        if (existing.strikes === 1) {
+          existing.latest = `Strike 1 (Warning): ${reason}`;
+        } else if (existing.strikes === 2) {
+          existing.points = Math.max(0, existing.points - 25);
+          existing.latest = `Strike 2 (-25 pts): ${reason}`;
+        } else if (existing.strikes === 3) {
+          existing.points = Math.max(0, existing.points - 50);
+          existing.latest = `Strike 3 (-50 pts + check-in): ${reason}`;
+        } else if (existing.strikes === 4) {
+          existing.points = Math.max(0, existing.points - 75);
+          existing.latest = `Strike 4 (-75 pts + perk pause): ${reason}`;
+        } else if (existing.strikes === 5) {
+          existing.latest = `Strike 5 (Points Freeze): ${reason}`;
+        }
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
       renderLeaderboard();
@@ -649,8 +798,8 @@
     });
 
     document.getElementById("export-csv").addEventListener("click", () => {
-      const rows = [["Name", "School", "Points", "Latest"]].concat(
-        members.map((m) => [m.name, m.school, m.points, (m.latest || "").replace(/,/g, " ")])
+      const rows = [["Name", "School", "Points", "Strikes", "Latest"]].concat(
+        members.map((m) => [m.name, m.school, m.points, m.strikes || 0, (m.latest || "").replace(/,/g, " ")])
       );
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
@@ -664,8 +813,8 @@
       const reader = new FileReader();
       reader.onload = () => {
         const parsed = reader.result.split(/\r?\n/).filter(Boolean).slice(1).map((line) => {
-          const [name, school, points, latest] = line.split(",").map((c) => c.replace(/"/g, "").trim());
-          return { name, school, points: Number(points) || 0, latest: latest || "" };
+          const [name, school, points, strikes, latest] = line.split(",").map((c) => c.replace(/"/g, "").trim());
+          return { name, school, points: Number(points) || 0, strikes: Number(strikes) || 0, latest: latest || "" };
         }).filter((r) => r.name);
         if (parsed.length) {
           members = parsed;
