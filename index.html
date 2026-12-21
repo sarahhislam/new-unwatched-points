@@ -23,7 +23,6 @@
       --green: #4ade80;
       --yellow: #facc15;
       --red: #f87171;
-      --crimson: #5b1e32;
       --accent-rose: #f472b6;
       --accent-teal: #2dd4bf;
     }
@@ -92,8 +91,6 @@
     .btn-primary:hover { background: var(--quietude); }
     .btn-outline { background: transparent; color: #fff; border-color: var(--sky); }
     .btn-outline:hover { background: rgba(183, 209, 234, 0.14); }
-    .btn-danger { background: rgba(248, 113, 113, 0.18); color: var(--red); border-color: var(--red); }
-    .btn-danger:hover { background: rgba(248, 113, 113, 0.3); }
     .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.8rem; }
 
     main { padding: 2rem 0 3.5rem; }
@@ -147,9 +144,7 @@
       border-radius: 6px;
       padding: 1rem;
     }
-    .strike-card.freeze {
-      border-left-color: #60a5fa;
-    }
+    .strike-card.freeze { border-left-color: #60a5fa; }
     .strike-label {
       font-family: "Barlow Condensed", sans-serif;
       font-size: 1.25rem;
@@ -157,9 +152,7 @@
       color: var(--red);
       margin-bottom: 0.25rem;
     }
-    .strike-card.freeze .strike-label {
-      color: #60a5fa;
-    }
+    .strike-card.freeze .strike-label { color: #60a5fa; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
@@ -250,7 +243,7 @@
     }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
     th, td {
       padding: 0.72rem 0.75rem;
       text-align: left;
@@ -318,32 +311,6 @@
     }
     .clean-list li strong { color: #fff; }
 
-    label.field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.28rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--sky);
-    }
-    input, select {
-      width: 100%;
-      padding: 0.52rem 0.68rem;
-      background: #090d1c;
-      color: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 0.88rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--sky); }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 0.75rem;
-      align-items: end;
-    }
-
     .footer {
       background: #090d1c;
       color: var(--muted);
@@ -389,8 +356,7 @@
         <span class="pill"><span class="dot-live"></span> Race Status: LIVE (Rolling Cutoff)</span>
         <span class="pill">Top 3: DC Trip</span>
         <span class="pill">#4 &amp; #5: Exclusive Runner-Up Package</span>
-        <span class="pill" id="blitz-pill">2x Blitz Weekend: OFF</span>
-        <button type="button" class="btn btn-outline btn-sm" id="toggle-blitz">Toggle 2x Blitz</button>
+        <span class="pill">Last Updated: <span id="last-updated">Dec 2026</span></span>
       </div>
     </section>
 
@@ -536,19 +502,11 @@
     </section>
 
     <section id="leaderboard" class="section card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-        <div>
-          <span class="eyebrow">ROLLING STANDINGS (LOCAL BROWSER SAVE + CSV)</span>
-          <h2 style="margin:0;">Live Leaderboard Preview</h2>
-        </div>
-        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-          <label class="btn btn-outline btn-sm" style="margin:0;">
-            Upload CSV
-            <input type="file" id="csv-upload" accept=".csv" style="display:none;" />
-          </label>
-          <button type="button" class="btn btn-primary btn-sm" id="export-csv">Export CSV</button>
-        </div>
-      </div>
+      <span class="eyebrow">SHARED STANDINGS (SAME FOR EVERYONE ON ALL DEVICES)</span>
+      <h2>Live Leaderboard</h2>
+      <p class="muted" style="margin-bottom: 0.85rem;">
+        Send your proof (FOIA confirmation, Substack link, clip/agenda link, or meeting photo) in Signal or Airtable to get your points updated right here.
+      </p>
 
       <div class="table-wrap">
         <table>
@@ -567,47 +525,6 @@
           <tbody id="lb-body"></tbody>
         </table>
       </div>
-
-      <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;" />
-      <h3 style="margin-bottom:0.65rem;">Quick Log Points</h3>
-      <form id="log-form" class="form-grid">
-        <label class="field">Name
-          <input type="text" id="in-name" placeholder="e.g., Maya" required />
-        </label>
-        <label class="field">Track / School
-          <input type="text" id="in-school" placeholder="e.g., Wayne State or General" required />
-        </label>
-        <label class="field">Task
-          <select id="in-task"></select>
-        </label>
-        <label class="field">Multiplier
-          <select id="in-mult">
-            <option value="1">1x (Standard)</option>
-            <option value="1.5">1.5x (Collab)</option>
-            <option value="2">2x (Blitz Weekend)</option>
-          </select>
-        </label>
-        <button type="submit" class="btn btn-primary">Add Points</button>
-      </form>
-
-      <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;" />
-      <h3 style="margin-bottom:0.65rem;">Admin: Log or Clear a Strike</h3>
-      <form id="strike-form" class="form-grid">
-        <label class="field">Name
-          <input type="text" id="st-name" placeholder="e.g., Maya" required />
-        </label>
-        <label class="field">Reason / Make-Up Task
-          <input type="text" id="st-reason" placeholder="e.g., Missed deadline or 30-day reset" required />
-        </label>
-        <label class="field">Action
-          <select id="st-action">
-            <option value="add">Add 1 Strike</option>
-            <option value="clear-one">Clear 1 Strike (Make-up / 30 days)</option>
-            <option value="clear-all">Clear All Strikes</option>
-          </select>
-        </label>
-        <button type="submit" class="btn btn-danger">Update Strike</button>
-      </form>
     </section>
   </main>
 
@@ -619,6 +536,18 @@
   </footer>
 
   <script>
+    // =========================================================================
+    // UPDATE STANDINGS HERE (Everyone on every device will see these changes!)
+    // =========================================================================
+    const LAST_UPDATED = "Dec 20, 2026";
+    const MEMBERS = [
+      { name: "Open Spot #1", school: "Claim this slot", points: 0, strikes: 0, latest: "File a FOIA to start" },
+      { name: "Open Spot #2", school: "Claim this slot", points: 0, strikes: 0, latest: "Publish on Substack" },
+      { name: "Open Spot #3", school: "Claim this slot", points: 0, strikes: 0, latest: "Speak at council" },
+      { name: "Open Spot #4", school: "Claim this slot", points: 0, strikes: 0, latest: "Host Wed Roundtable" },
+      { name: "Open Spot #5", school: "Claim this slot", points: 0, strikes: 0, latest: "Recruit a friend" }
+    ];
+
     const TASKS = [
       { action: "File a FOIA / public records request (logged in Airtable)", track: "shared", pts: 25, why: "Easy way to start and actually use the Toolkit" },
       { action: "Get a contract, policy, or audit log back", track: "shared", pts: 75, why: "Huge win for the whole database" },
@@ -645,12 +574,11 @@
       general: { text: "General / Non-Campus", cls: "badge-general" }
     };
 
-    const pointsBody = document.getElementById("points-body");
-    const taskSelect = document.getElementById("in-task");
+    document.getElementById("last-updated").textContent = LAST_UPDATED;
 
     function renderTasks(filter = "all") {
       const list = filter === "all" ? TASKS : TASKS.filter((t) => t.track === filter);
-      pointsBody.innerHTML = list.map((t) => {
+      document.getElementById("points-body").innerHTML = list.map((t) => {
         const meta = TRACK_LABEL[t.track];
         return `
           <tr>
@@ -662,10 +590,6 @@
       }).join("");
     }
 
-    taskSelect.innerHTML = TASKS.map((t) =>
-      `<option value="${t.pts}|${t.action}">${t.action} (+${t.pts} pts)</option>`
-    ).join("");
-
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -673,13 +597,6 @@
         renderTasks(btn.dataset.filter);
       });
     });
-
-    const STORAGE_KEY = "unwatched_points_site_v3";
-    let members = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
-      { name: "Open Spot #1", school: "Claim this slot", points: 0, strikes: 0, latest: "File a FOIA to start" },
-      { name: "Open Spot #2", school: "Claim this slot", points: 0, strikes: 0, latest: "Publish on Substack" },
-      { name: "Open Spot #3", school: "Claim this slot", points: 0, strikes: 0, latest: "Speak at council" }
-    ];
 
     function getTier(pts) {
       if (pts >= 500) return "DC Contender";
@@ -704,7 +621,7 @@
     }
 
     function renderLeaderboard() {
-      const sorted = [...members].sort((a, b) => b.points - a.points);
+      const sorted = [...MEMBERS].sort((a, b) => b.points - a.points);
       document.getElementById("lb-body").innerHTML = sorted.slice(0, 10).map((m, i) => {
         const rank = i + 1;
         const zone = getZone(rank, m.strikes || 0);
@@ -721,109 +638,6 @@
           </tr>`;
       }).join("");
     }
-
-    document.getElementById("log-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("in-name").value.trim();
-      const school = document.getElementById("in-school").value.trim();
-      const [base, label] = document.getElementById("in-task").value.split("|");
-      const mult = Number(document.getElementById("in-mult").value) || 1;
-      const earned = Math.round(Number(base) * mult);
-
-      const existing = members.find((m) => m.name.toLowerCase() === name.toLowerCase());
-      if (existing) {
-        if ((existing.strikes || 0) >= 5) {
-          alert(`${existing.name} is on a Points Freeze (5/5 strikes). Clear a strike with a make-up task or 30-day reset before adding new points.`);
-          return;
-        }
-        existing.points += earned;
-        existing.school = school || existing.school;
-        existing.latest = `${label} (+${earned} pts)`;
-      } else {
-        members = members.filter((m) => !m.name.startsWith("Open Spot"));
-        members.push({ name, school, points: earned, strikes: 0, latest: `${label} (+${earned} pts)` });
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
-      renderLeaderboard();
-      e.target.reset();
-    });
-
-    document.getElementById("strike-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("st-name").value.trim();
-      const reason = document.getElementById("st-reason").value.trim();
-      const action = document.getElementById("st-action").value;
-      const existing = members.find((m) => m.name.toLowerCase() === name.toLowerCase());
-      if (!existing) {
-        alert(`Couldn't find "${name}" on the leaderboard yet. Log points for them first.`);
-        return;
-      }
-
-      if (action === "clear-all") {
-        existing.strikes = 0;
-        existing.latest = `All strikes cleared (${reason})`;
-      } else if (action === "clear-one") {
-        existing.strikes = Math.max(0, (existing.strikes || 0) - 1);
-        existing.latest = `Cleared 1 strike (${reason})`;
-      } else {
-        existing.strikes = Math.min(5, (existing.strikes || 0) + 1);
-        if (existing.strikes === 1) {
-          existing.latest = `Strike 1 (Warning): ${reason}`;
-        } else if (existing.strikes === 2) {
-          existing.points = Math.max(0, existing.points - 25);
-          existing.latest = `Strike 2 (-25 pts): ${reason}`;
-        } else if (existing.strikes === 3) {
-          existing.points = Math.max(0, existing.points - 50);
-          existing.latest = `Strike 3 (-50 pts + check-in): ${reason}`;
-        } else if (existing.strikes === 4) {
-          existing.points = Math.max(0, existing.points - 75);
-          existing.latest = `Strike 4 (-75 pts + perk pause): ${reason}`;
-        } else if (existing.strikes === 5) {
-          existing.latest = `Strike 5 (Points Freeze): ${reason}`;
-        }
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
-      renderLeaderboard();
-      e.target.reset();
-    });
-
-    let blitz = false;
-    document.getElementById("toggle-blitz").addEventListener("click", () => {
-      blitz = !blitz;
-      const pill = document.getElementById("blitz-pill");
-      pill.textContent = blitz ? "2x Blitz Weekend: LIVE!" : "2x Blitz Weekend: OFF";
-      pill.style.borderColor = blitz ? "#facc15" : "#2a3763";
-      pill.style.color = blitz ? "#facc15" : "#f4f7fb";
-      document.getElementById("in-mult").value = blitz ? "2" : "1";
-    });
-
-    document.getElementById("export-csv").addEventListener("click", () => {
-      const rows = [["Name", "School", "Points", "Strikes", "Latest"]].concat(
-        members.map((m) => [m.name, m.school, m.points, m.strikes || 0, (m.latest || "").replace(/,/g, " ")])
-      );
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
-      a.download = "unwatched-leaderboard.csv";
-      a.click();
-    });
-
-    document.getElementById("csv-upload").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const parsed = reader.result.split(/\r?\n/).filter(Boolean).slice(1).map((line) => {
-          const [name, school, points, strikes, latest] = line.split(",").map((c) => c.replace(/"/g, "").trim());
-          return { name, school, points: Number(points) || 0, strikes: Number(strikes) || 0, latest: latest || "" };
-        }).filter((r) => r.name);
-        if (parsed.length) {
-          members = parsed;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
-          renderLeaderboard();
-        }
-      };
-      reader.readAsText(file);
-    });
 
     renderTasks("all");
     renderLeaderboard();
