@@ -144,7 +144,10 @@
       border-radius: 6px;
       padding: 1rem;
     }
-    .strike-card.freeze { border-left-color: #60a5fa; }
+    .strike-card.out {
+      background: rgba(248, 113, 113, 0.08);
+      border-left-color: var(--red);
+    }
     .strike-label {
       font-family: "Barlow Condensed", sans-serif;
       font-size: 1.25rem;
@@ -152,7 +155,6 @@
       color: var(--red);
       margin-bottom: 0.25rem;
     }
-    .strike-card.freeze .strike-label { color: #60a5fa; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
@@ -222,28 +224,9 @@
     .zone-dc { background: var(--green); color: #090d1c; }
     .zone-top5 { background: var(--yellow); color: #090d1c; }
     .zone-climb { background: #2a3763; color: #dbeafe; }
-    .zone-freeze { background: #60a5fa; color: #090d1c; }
-
-    .strike-pips {
-      display: inline-flex;
-      gap: 0.24rem;
-      align-items: center;
-    }
-    .pip {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1.5px solid var(--border);
-      background: transparent;
-    }
-    .pip.on {
-      background: var(--red);
-      border-color: var(--red);
-      box-shadow: 0 0 6px rgba(248, 113, 113, 0.7);
-    }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
     th, td {
       padding: 0.72rem 0.75rem;
       text-align: left;
@@ -311,6 +294,15 @@
     }
     .clean-list li strong { color: #fff; }
 
+    .policy-note {
+      background: #090d1c;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.15rem;
+      margin-top: 0.95rem;
+      font-size: 0.9rem;
+    }
+
     .footer {
       background: #090d1c;
       color: var(--muted);
@@ -339,7 +331,7 @@
         <a href="#prizes" class="btn btn-outline btn-sm">Prizes</a>
         <a href="#points-menu" class="btn btn-outline btn-sm">Points Menu</a>
         <a href="#bonuses" class="btn btn-outline btn-sm">Multipliers</a>
-        <a href="#strikes" class="btn btn-outline btn-sm">5-Strike System</a>
+        <a href="#expectations" class="btn btn-outline btn-sm">Expectations</a>
         <a href="#leaderboard" class="btn btn-primary btn-sm">Live Board</a>
       </nav>
     </div>
@@ -356,7 +348,7 @@
         <span class="pill"><span class="dot-live"></span> Race Status: LIVE (Rolling Cutoff)</span>
         <span class="pill">Top 3: DC Trip</span>
         <span class="pill">#4 &amp; #5: Exclusive Runner-Up Package</span>
-        <span class="pill">Last Updated: <span id="last-updated">Dec 2026</span></span>
+        <span class="pill">Last Updated: <span id="last-updated">Dec 21, 2026</span></span>
       </div>
     </section>
 
@@ -441,37 +433,52 @@
       </div>
     </section>
 
-    <section id="strikes" class="section card">
-      <span class="eyebrow">ACCOUNTABILITY WITHOUT PERMANENTLY BANNING ANYONE</span>
-      <h2>5-Strike System (Points Freeze)</h2>
+    <section id="expectations" class="section card">
+      <span class="eyebrow">WORKING TEAM STANDARDS</span>
+      <h2>Official Member Expectations</h2>
       <p class="muted" style="margin-bottom: 0.85rem;">
-        Missing a meeting or deadline is only okay with a valid excuse sent ahead of time. We are giving everyone access to serious networks, so do not flake on content. Strikes are public on the leaderboard and can be cleared after 30 strike-free days or by doing an approved make-up task.
+        Official members actively work with Unwatched. Our community members are welcome to chat and ask questions, but the expectations below apply to official working members and team assignments.
       </p>
-      <div class="grid-5">
+
+      <div class="policy-note" style="margin-top: 0; margin-bottom: 1.15rem;">
+        <h3 style="color: var(--sky); margin-bottom: 0.45rem;">Attendance &amp; Accountability</h3>
+        <ul class="clean-list" style="margin-top: 0;">
+          <li><strong>Required Meetings:</strong> Attend required meetings and participate in your assigned team.</li>
+          <li><strong>Early Notice:</strong> If you cannot attend, notify Ashley, Esosa or Sarah as soon as possible and provide an explanation. Emergencies happen; communicate when you are able.</li>
+          <li><strong>Deadlines &amp; Extensions:</strong> Complete assigned tasks by the agreed deadline. If you are unable to finish, contact a leader before the deadline to request an extension or arrange support.</li>
+          <li><strong>Communication &amp; Privacy:</strong> Be responsive, respectful and honest about your availability. Keep internal discussions and sensitive organizational information private.</li>
+        </ul>
+      </div>
+
+      <span class="eyebrow">ACCOUNTABILITY, NOT PUNISHMENT</span>
+      <h2 style="margin-bottom: 0.35rem;">Three-Strike Policy</h2>
+      <p class="muted" style="margin-bottom: 0.85rem;">
+        A strike may be issued for an unexcused absence from a required meeting, failing to notify leadership of an absence, or failing to complete an assigned task without an approved extension or communication.
+      </p>
+
+      <div class="grid-3">
         <div class="strike-card">
-          <div class="strike-label">Strike 1: Warning</div>
-          <p class="muted">Friendly heads-up. No points lost yet, just a quick reset.</p>
+          <div class="strike-label">Strike 1</div>
+          <p class="muted">Private reminder and discussion of expectations.</p>
         </div>
         <div class="strike-card">
-          <div class="strike-label">Strike 2: -25 Pts</div>
-          <p class="muted">25 points deducted from your total (never drops below 0).</p>
+          <div class="strike-label">Strike 2</div>
+          <p class="muted">Formal warning and a chance to make a plan to improve.</p>
         </div>
-        <div class="strike-card">
-          <div class="strike-label">Strike 3: -50 Pts</div>
-          <p class="muted">50 points deducted plus a quick 1-on-1 check-in with Sarah or Esosa.</p>
-        </div>
-        <div class="strike-card">
-          <div class="strike-label">Strike 4: -75 Pts</div>
-          <p class="muted">75 points deducted plus paused from new Sunday guest slots until a strike is cleared.</p>
-        </div>
-        <div class="strike-card freeze">
-          <div class="strike-label">Strike 5: Points Freeze</div>
-          <p class="muted">Points are frozen (no new points earned) until at least 1 strike is cleared. No permanent removal from the DC trip.</p>
+        <div class="strike-card out">
+          <div class="strike-label">Strike 3</div>
+          <p class="muted">Leadership reviews your official membership; removal from the working team may follow.</p>
         </div>
       </div>
-      <p class="muted" style="margin-top: 0.9rem;">
-        <strong>How to clear a strike:</strong> Stay strike-free for <strong>30 days</strong> to auto-clear 1 strike, or complete an approved <strong>make-up task</strong> (like editing a backlog clip, filing an extra FOIA, or covering a missed roundtable spot) to clear 1 strike right away.
-      </p>
+
+      <div class="policy-note">
+        <p class="muted" style="margin-bottom: 0.45rem;">
+          Strikes are documented privately by leadership, communicated to the member, and considered in context. Excused absences and approved extensions do not count as strikes. If you believe a strike was issued in error, speak privately with Ashley, Esosa or Sarah.
+        </p>
+        <p class="muted" style="color: #fff;">
+          <strong>Our goal is accountability, not punishment.</strong> Please communicate early so we can support each other and keep the organization moving forward.
+        </p>
+      </div>
     </section>
 
     <section class="section card">
@@ -517,7 +524,6 @@
               <th>Track / Chapter</th>
               <th>Tier</th>
               <th>Points</th>
-              <th>Strikes (Max 5)</th>
               <th>Latest Action</th>
               <th>Status / Prize Zone</th>
             </tr>
@@ -539,14 +545,13 @@
     // =========================================================================
     // UPDATE STANDINGS HERE (Everyone on every device will see these changes!)
     // =========================================================================
-    const LAST_UPDATED = "Dec 20, 2026";
+    const LAST_UPDATED = "Dec 21, 2026";
     const MEMBERS = [
-     { name: "Grace", school: "Uni Of Mich", points: 150, strikes: 0, latest: "Launched a new college chapter" },
-      { name: "Joshua S", school: "Grand Valley", points: 150, strikes: 0, latest: "Launched a new college chapter" },
-      { name: "Jay", school: "FOIA", points: 125, strikes: 0, latest: "FOIA grind ;0" },
-      { name: "Dahila", school: "NA :0", points: 45, strikes: 0, latest: "Content" },
-      { name: "Soren", school: "Northern Mich", points: 25, strikes: 0, latest: "Filed FOIA" },
-      { name: "New Person", school: "Their School", points: 50, strikes: 0, latest: "Published on Substack" }
+      { name: "Grace", school: "Uni Of Mich", points: 150, latest: "Launched a new college chapter" },
+      { name: "Joshua S", school: "Grand Valley", points: 150, latest: "Launched a new college chapter" },
+      { name: "Jay", school: "FOIA", points: 125, latest: "FOIA grind ;0" },
+      { name: "Dahila", school: "NA :0", points: 45, latest: "Content" },
+      { name: "Soren", school: "Northern Mich", points: 25, latest: "Filed FOIA" }
     ];
 
     const TASKS = [
@@ -607,25 +612,17 @@
       return "Records Rookie";
     }
 
-    function getZone(rank, strikes) {
-      if (strikes >= 5) return { label: "Points Frozen (5/5)", cls: "zone-freeze" };
+    function getZone(rank) {
       if (rank <= 3) return { label: "DC Trip", cls: "zone-dc" };
       if (rank <= 5) return { label: "Top 5 Runner-Up", cls: "zone-top5" };
       return { label: "Climbing", cls: "zone-climb" };
-    }
-
-    function renderStrikePips(count = 0) {
-      const n = Math.max(0, Math.min(5, Number(count) || 0));
-      return `<span class="strike-pips" title="${n} of 5 strikes">${
-        [0, 1, 2, 3, 4].map((i) => `<span class="pip ${i < n ? "on" : ""}"></span>`).join("")
-      } <span class="muted" style="font-size:0.78rem; margin-left:0.2rem;">${n}/5</span></span>`;
     }
 
     function renderLeaderboard() {
       const sorted = [...MEMBERS].sort((a, b) => b.points - a.points);
       document.getElementById("lb-body").innerHTML = sorted.slice(0, 10).map((m, i) => {
         const rank = i + 1;
-        const zone = getZone(rank, m.strikes || 0);
+        const zone = getZone(rank);
         return `
           <tr>
             <td><span class="rank-num">#${rank}</span></td>
@@ -633,7 +630,6 @@
             <td class="muted">${m.school}</td>
             <td><span class="badge badge-shared">${getTier(m.points)}</span></td>
             <td><span class="pts-num">${m.points}</span></td>
-            <td>${renderStrikePips(m.strikes || 0)}</td>
             <td class="muted">${m.latest || ""}</td>
             <td><span class="badge ${zone.cls}">${zone.label}</span></td>
           </tr>`;
