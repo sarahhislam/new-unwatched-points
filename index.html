@@ -158,6 +158,7 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.9rem; }
     .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.85rem; }
 
     .tabs {
@@ -189,6 +190,7 @@
       gap: 0.7rem;
       flex-wrap: wrap;
       margin-top: 1.1rem;
+      align-items: center;
     }
     .pill {
       background: #090d1c;
@@ -221,6 +223,8 @@
     .badge-shared { background: rgba(183, 209, 234, 0.18); color: var(--sky); border: 1px solid rgba(183, 209, 234, 0.4); }
     .badge-college { background: rgba(45, 212, 191, 0.16); color: var(--accent-teal); border: 1px solid rgba(45, 212, 191, 0.45); }
     .badge-general { background: rgba(244, 114, 182, 0.16); color: var(--accent-rose); border: 1px solid rgba(244, 114, 182, 0.45); }
+    .badge-graphics { background: rgba(250, 204, 21, 0.16); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.45); }
+    .badge-penalty { background: rgba(248, 113, 113, 0.16); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.45); }
     .zone-dc { background: var(--green); color: #090d1c; }
     .zone-top5 { background: var(--yellow); color: #090d1c; }
     .zone-climb { background: #2a3763; color: #dbeafe; }
@@ -250,6 +254,7 @@
       color: #fff;
       white-space: nowrap;
     }
+    .pts-neg { color: var(--red); }
     .rank-num {
       font-family: "Barlow Condensed", sans-serif;
       font-size: 1.3rem;
@@ -265,6 +270,8 @@
       padding: 1rem;
     }
     .bonus-card.jackpot { border-left-color: var(--green); }
+    .bonus-card.speed { border-left-color: var(--accent-teal); }
+    .bonus-card.penalty { border-left-color: var(--red); }
     .bonus-pts {
       font-family: "Barlow Condensed", sans-serif;
       font-size: 1.35rem;
@@ -273,6 +280,8 @@
       margin-bottom: 0.25rem;
     }
     .bonus-card.jackpot .bonus-pts { color: var(--green); }
+    .bonus-card.speed .bonus-pts { color: var(--accent-teal); }
+    .bonus-card.penalty .bonus-pts { color: var(--red); }
 
     .tier-box {
       background: #090d1c;
@@ -302,6 +311,81 @@
       margin-top: 0.95rem;
       font-size: 0.9rem;
     }
+    .callout-sky {
+      border-left: 4px solid var(--sky);
+    }
+
+    /* In-App Proof Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--navy-surface);
+      border: 1.5px solid var(--sky);
+      border-radius: 8px;
+      width: min(520px, 100%);
+      padding: 1.4rem;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .modal-close {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.9rem;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: #fff; }
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 0.9rem;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--sky);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.58rem 0.72rem;
+      background: #090d1c;
+      color: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--sky);
+    }
+    .proof-msg {
+      display: none;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 0.65rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+    }
 
     .footer {
       background: #090d1c;
@@ -330,8 +414,10 @@
       <nav class="nav-links">
         <a href="#prizes" class="btn btn-outline btn-sm">Prizes</a>
         <a href="#points-menu" class="btn btn-outline btn-sm">Points Menu</a>
+        <a href="#graphics" class="btn btn-outline btn-sm">Graphics Timer</a>
         <a href="#bonuses" class="btn btn-outline btn-sm">Multipliers</a>
-        <a href="#expectations" class="btn btn-outline btn-sm">Expectations</a>
+        <a href="#expectations" class="btn btn-outline btn-sm">3-Strike Policy</a>
+        <button type="button" class="btn btn-outline btn-sm" id="open-proof-nav">Submit Proof</button>
         <a href="#leaderboard" class="btn btn-primary btn-sm">Live Board</a>
       </nav>
     </div>
@@ -342,13 +428,14 @@
       <span class="eyebrow">ROLLING COMPETITION FOR GENERAL MEMBERS &amp; COLLEGE CHAPTERS</span>
       <h1>UNWATCHED Points System &amp; DC Trip Leaderboard</h1>
       <p class="muted" style="max-width: 70ch;">
-        A rolling, high-energy competition open to everyone in UNWATCHED. Most core actions count for both tracks, plus dedicated tasks for college chapters and for general members who are not on a campus. Every action counts right away until DC trip dates are locked in.
+        A rolling, high-energy competition open to everyone in UNWATCHED. Most core actions count for both tracks, plus dedicated tasks for college chapters, general members, and fast-turnaround graphics. Every action counts right away until DC trip dates are locked in.
       </p>
       <div class="status-strip">
         <span class="pill"><span class="dot-live"></span> Race Status: LIVE (Rolling Cutoff)</span>
         <span class="pill">Top 3: DC Trip</span>
         <span class="pill">#4 &amp; #5: Exclusive Runner-Up Package</span>
         <span class="pill">Last Updated: <span id="last-updated">Dec 21, 2026</span></span>
+        <button type="button" class="btn btn-primary btn-sm" id="open-proof-hero">Submit Proof</button>
       </div>
     </section>
 
@@ -372,18 +459,55 @@
       </div>
     </section>
 
+    <section id="graphics" class="section card">
+      <span class="eyebrow">SEPARATE GRAPHICS DEADLINE: 24 HOURS</span>
+      <h2>Graphics Turnaround Scale</h2>
+      <p class="muted" style="margin-bottom: 0.85rem;">
+        Every graphic request has a 24-hour deadline. The sooner you turn it in, the more points you earn. Missing the 24-hour window without an approved extension deducts points.
+      </p>
+      <div class="grid-4">
+        <div class="bonus-card jackpot">
+          <div class="bonus-pts">+40 PTS</div>
+          <h3>Under 12 Hours</h3>
+          <p class="muted">Fastest turnaround bonus for getting the graphic done and posted quickly.</p>
+        </div>
+        <div class="bonus-card speed">
+          <div class="bonus-pts">+30 PTS</div>
+          <h3>12 to 18 Hours</h3>
+          <p class="muted">Early delivery bonus for turning it in with plenty of time to spare.</p>
+        </div>
+        <div class="bonus-card">
+          <div class="bonus-pts">+20 PTS</div>
+          <h3>18 to 24 Hours</h3>
+          <p class="muted">On-time standard credit before the 24-hour deadline closes.</p>
+        </div>
+        <div class="bonus-card penalty">
+          <div class="bonus-pts">-15 PTS</div>
+          <h3>Past 24 Hours</h3>
+          <p class="muted">Late penalty if turned in after the 24-hour mark without asking for an extension first.</p>
+        </div>
+      </div>
+      <div class="policy-note callout-sky">
+        <p class="muted" style="color: #fff;">
+          <strong>Graphics &amp; Story Proof Note:</strong> To verify turnaround times and organic story reposts, submit a timestamped screenshot or link right inside the <strong>Submit Proof</strong> form (or drop it in Signal). The timestamp when your file or screenshot is posted counts toward the 12h, 18h, and 24h brackets.
+        </p>
+      </div>
+    </section>
+
     <section id="points-menu" class="section card">
-      <span class="eyebrow">CHOOSE YOUR TRACK</span>
+      <span class="eyebrow">EARN &amp; LOSE POINTS</span>
       <h2>Core Points Menu</h2>
       <p class="muted">
-        Big overlap across both tracks so everyone can stack points fast, plus specific tasks tailored for college chapters and for general members outside campus.
+        Filter by track below to see ways to earn points across both tracks, college chapters, general members, and graphics, plus actions that lose points.
       </p>
 
       <div class="tabs" role="tablist" aria-label="Filter tasks by track">
         <button type="button" class="tab-btn active" data-filter="all">All Tasks</button>
         <button type="button" class="tab-btn" data-filter="shared">Shared / Both Tracks</button>
+        <button type="button" class="tab-btn" data-filter="graphics">Graphics &amp; Stories</button>
         <button type="button" class="tab-btn" data-filter="college">College Chapter Tasks</button>
-        <button type="button" class="tab-btn" data-filter="general">General / Non-Campus Tasks</button>
+        <button type="button" class="tab-btn" data-filter="general">General / Non-Campus</button>
+        <button type="button" class="tab-btn" data-filter="penalty">Ways to Lose Points</button>
       </div>
 
       <div class="table-wrap">
@@ -475,6 +599,9 @@
         <p class="muted" style="margin-bottom: 0.45rem;">
           Strikes are documented privately by leadership, communicated to the member, and considered in context. Excused absences and approved extensions do not count as strikes. If you believe a strike was issued in error, speak privately with Ashley, Esosa or Sarah.
         </p>
+        <p class="muted" style="margin-bottom: 0.45rem; color: var(--sky);">
+          <strong>Points vs. Strikes:</strong> Point deductions affect your DC Trip leaderboard score, while strikes apply separately to official working-team expectations. Losing points does not automatically issue a strike.
+        </p>
         <p class="muted" style="color: #fff;">
           <strong>Our goal is accountability, not punishment.</strong> Please communicate early so we can support each other and keep the organization moving forward.
         </p>
@@ -509,11 +636,22 @@
     </section>
 
     <section id="leaderboard" class="section card">
-      <span class="eyebrow">SHARED STANDINGS (SAME FOR EVERYONE ON ALL DEVICES)</span>
-      <h2>Live Leaderboard</h2>
-      <p class="muted" style="margin-bottom: 0.85rem;">
-        Send your proof (FOIA confirmation, Substack link, clip/agenda link, or meeting photo) in Signal or Airtable to get your points updated right here.
-      </p>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+        <div>
+          <span class="eyebrow">SHARED STANDINGS (SAME FOR EVERYONE ON ALL DEVICES)</span>
+          <h2 style="margin-bottom:0.25rem;">Live Leaderboard</h2>
+          <p class="muted">
+            Submit proof right inside this page using the <strong>Submit Proof</strong> button to get your points added.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="open-proof-board">Submit Proof</button>
+      </div>
+
+      <div class="policy-note callout-sky" style="margin-top:0; margin-bottom:0.95rem;">
+        <p class="muted" style="color:#fff;">
+          <strong>Tie-Breaker Rule:</strong> If two or more members are tied on total points at a cutoff line (Top 3 DC Trip or Top 5 Runner-Up), the tie goes to the member who reached that score first, followed by the highest number of unique action types completed.
+        </p>
+      </div>
 
       <div class="table-wrap">
         <table>
@@ -534,6 +672,36 @@
     </section>
   </main>
 
+  <!-- In-App Submit Proof Modal -->
+  <div class="modal-backdrop" id="proof-modal" role="dialog" aria-modal="true" aria-labelledby="proof-modal-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="close-proof" aria-label="Close modal">&times;</button>
+      <span class="eyebrow">IN-APP SUBMISSION</span>
+      <h2 id="proof-modal-title" style="margin-bottom:0.25rem;">Submit Proof for Points</h2>
+      <p class="muted">Fill this out right here to send your proof to UNWATCHED leadership for verification.</p>
+
+      <form class="form-stack" id="proof-form">
+        <label class="field">Your Name
+          <input type="text" id="pf-name" placeholder="e.g., Grace" required />
+        </label>
+        <label class="field">School / Track
+          <input type="text" id="pf-school" placeholder="e.g., Uni Of Mich or General" required />
+        </label>
+        <label class="field">Task Completed
+          <select id="pf-task" required></select>
+        </label>
+        <label class="field">Proof Link or Details (URL, timestamp, or short note)
+          <textarea id="pf-proof" rows="3" placeholder="Paste your Substack link, FOIA confirmation number, agenda link, or note your timestamped screenshot..." required></textarea>
+        </label>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.25rem;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Send Proof</button>
+          <button type="button" class="btn btn-outline" id="copy-proof">Copy Summary for Signal</button>
+        </div>
+      </form>
+      <div class="proof-msg" id="proof-msg"></div>
+    </div>
+  </div>
+
   <footer class="footer">
     <div class="container footer-inner">
       <span>UNWATCHED Points System &amp; DC Trip Leaderboard</span>
@@ -546,6 +714,7 @@
     // UPDATE STANDINGS HERE (Everyone on every device will see these changes!)
     // =========================================================================
     const LAST_UPDATED = "Dec 21, 2026";
+    const PROOF_EMAIL = "unwatchedorg@gmail.com";
     const MEMBERS = [
       { name: "Grace", school: "Uni Of Mich", points: 150, latest: "Launched a new college chapter" },
       { name: "Joshua S", school: "Grand Valley", points: 150, latest: "Launched a new college chapter" },
@@ -562,6 +731,13 @@
       { action: "Publish a piece on the UNWATCHED Substack (500 to 5,000 words)", track: "shared", pts: 50, why: "Keeps the writing side active" },
       { action: "Post a vertical clip or flyer (Toolkit or CapCut template)", track: "shared", pts: 15, why: "Quick daily momentum (capped at ~3/week)" },
       { action: "Recruit a new active member (completes 1 action)", track: "shared", pts: 40, why: "Grows the team with people who actually show up" },
+      { action: "Send a verified breaking news tip with sources", track: "shared", pts: 25, why: "Feeds our daily Substack and rapid-response content" },
+
+      { action: "Repost UNWATCHED posts on your story without being asked", track: "graphics", pts: 10, why: "Shows organic initiative and boosts reach (cap ~5/week)" },
+      { action: "Graphic turned in under 12 hours", track: "graphics", pts: 40, why: "Fastest turnaround bonus on the 24-hour clock" },
+      { action: "Graphic turned in between 12 and 18 hours", track: "graphics", pts: 30, why: "Early turnaround bonus before the deadline crunch" },
+      { action: "Graphic turned in between 18 and 24 hours", track: "graphics", pts: 20, why: "Standard on-time credit within the 24-hour window" },
+      { action: "Share a clip or Substack link in outside group chats / Discords", track: "graphics", pts: 15, why: "Brings new eyeballs in (proof: quick screenshot)" },
 
       { action: "Host or lead a Wednesday Student Roundtable", track: "college", pts: 60, why: "Keeps the mid-week student podcast slot running" },
       { action: "Launch a new college chapter (3+ members + 1st meeting)", track: "college", pts: 150, why: "Big campus expansion bonus" },
@@ -571,13 +747,20 @@
       { action: "Host a neighborhood or library FOIA workshop (2+ people)", track: "general", pts: 80, why: "Brings public records skills to local residents" },
       { action: "Map ALPR / Flock camera spots in your city or town", track: "general", pts: 45, why: "Helps expand the public surveillance map" },
       { action: "Submit a letter to the editor or local op-ed", track: "general", pts: 60, why: "Reaches local voters outside campus" },
-      { action: "Connect UNWATCHED with a local journalist, lawyer, or group", track: "general", pts: 50, why: "Unlocks new allies and guest leads" }
+      { action: "Connect UNWATCHED with a local journalist, lawyer, or group", track: "general", pts: 50, why: "Unlocks new allies and guest leads" },
+
+      { action: "Graphic turned in after 24-hour deadline (no approved extension)", track: "penalty", pts: -15, why: "Delays scheduled posts and rapid-response rollouts" },
+      { action: "Missed assigned task deadline without prior communication", track: "penalty", pts: -25, why: "Holds up the team; communicate before the deadline" },
+      { action: "Unexcused absence from a required meeting (no notice)", track: "penalty", pts: -20, why: "Notify Ashley, Esosa, or Sarah ahead of time" },
+      { action: "Posting unverified claims or wrong info without fact-checking", track: "penalty", pts: -15, why: "Protects UNWATCHED's credibility and accuracy" }
     ];
 
     const TRACK_LABEL = {
       shared: { text: "Shared / Both", cls: "badge-shared" },
+      graphics: { text: "Graphics & Stories", cls: "badge-graphics" },
       college: { text: "College Chapter", cls: "badge-college" },
-      general: { text: "General / Non-Campus", cls: "badge-general" }
+      general: { text: "General / Non-Campus", cls: "badge-general" },
+      penalty: { text: "Point Deduction", cls: "badge-penalty" }
     };
 
     document.getElementById("last-updated").textContent = LAST_UPDATED;
@@ -586,11 +769,13 @@
       const list = filter === "all" ? TASKS : TASKS.filter((t) => t.track === filter);
       document.getElementById("points-body").innerHTML = list.map((t) => {
         const meta = TRACK_LABEL[t.track];
+        const isNeg = t.pts < 0;
+        const ptsText = isNeg ? `${t.pts} pts` : `+${t.pts} pts`;
         return `
           <tr>
             <td><strong>${t.action}</strong></td>
             <td><span class="badge ${meta.cls}">${meta.text}</span></td>
-            <td><span class="pts-num">+${t.pts} pts</span></td>
+            <td><span class="pts-num ${isNeg ? "pts-neg" : ""}">${ptsText}</span></td>
             <td class="muted">${t.why}</td>
           </tr>`;
       }).join("");
@@ -635,6 +820,61 @@
           </tr>`;
       }).join("");
     }
+
+    // In-App Proof Modal Logic
+    const proofModal = document.getElementById("proof-modal");
+    const proofMsg = document.getElementById("proof-msg");
+    const pfTask = document.getElementById("pf-task");
+
+    pfTask.innerHTML = TASKS.filter((t) => t.pts > 0).map((t) =>
+      `<option value="${t.action} (+${t.pts} pts)">${t.action} (+${t.pts} pts)</option>`
+    ).join("");
+
+    function openProofModal() {
+      proofMsg.style.display = "none";
+      proofModal.classList.add("open");
+    }
+    function closeProofModal() {
+      proofModal.classList.remove("open");
+    }
+
+    ["open-proof-nav", "open-proof-hero", "open-proof-board"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", openProofModal);
+    });
+    document.getElementById("close-proof").addEventListener("click", closeProofModal);
+    proofModal.addEventListener("click", (e) => {
+      if (e.target === proofModal) closeProofModal();
+    });
+
+    function buildProofSummary() {
+      const name = document.getElementById("pf-name").value.trim();
+      const school = document.getElementById("pf-school").value.trim();
+      const task = document.getElementById("pf-task").value;
+      const proof = document.getElementById("pf-proof").value.trim();
+      return `UNWATCHED Points Proof\nName: ${name}\nSchool/Track: ${school}\nTask: ${task}\nProof: ${proof}`;
+    }
+
+    document.getElementById("copy-proof").addEventListener("click", () => {
+      const summary = buildProofSummary();
+      navigator.clipboard.writeText(summary).then(() => {
+        proofMsg.textContent = "Copied! Paste it right into Signal or attach your screenshot there.";
+        proofMsg.style.display = "block";
+      }).catch(() => {
+        proofMsg.textContent = "Copy failed. Please highlight and copy your details manually.";
+        proofMsg.style.display = "block";
+      });
+    });
+
+    document.getElementById("proof-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("pf-name").value.trim();
+      const summary = buildProofSummary();
+      const subject = encodeURIComponent(`UNWATCHED Proof Submission: ${name}`);
+      const body = encodeURIComponent(summary);
+      window.location.href = `mailto:${PROOF_EMAIL}?subject=${subject}&body=${body}`;
+      proofMsg.textContent = "Opening your email draft to send straight to UNWATCHED leadership! You can also click 'Copy Summary for Signal' if you prefer.";
+      proofMsg.style.display = "block";
+    });
 
     renderTasks("all");
     renderLeaderboard();
