@@ -360,7 +360,7 @@
       <div>
         <span class="eyebrow">Standings</span>
         <h2 style="margin-bottom:.2rem;">The board</h2>
-        <p class="muted">Everyone is listed, including at zero. Send proof and leadership adds your points.</p>
+        <p class="muted">Everyone on the roster is listed, including at zero. Approved claims land here by themselves.</p>
       </div>
       <button type="button" class="btn btn-primary" id="open-proof-board">Submit proof</button>
     </div>
@@ -379,8 +379,8 @@
       </table>
     </div>
     <p class="muted" style="margin-top:.7rem;font-size:.85rem;">
-      Standings are kept in this page's code and updated by leadership — they are not live from Airtable, so the
-      date in the header is the last time someone edited them.
+      Standings come straight from Airtable and refresh when you load the page. Approved claims appear here on
+      their own; Pending ones do not count until someone checks the proof.
     </p>
   </section>
 </main>
@@ -395,6 +395,9 @@
       points go on the board.</p>
     <form class="form-stack" id="proof-form">
       <label class="field">Your name
+        <select id="pf-who"><option value="">Loading the roster...</option></select>
+      </label>
+      <label class="field" id="pf-name-wrap" style="display:none;">Type your name
         <input type="text" id="pf-name" placeholder="e.g. Grace" />
       </label>
       <label class="field">Campus or track
@@ -429,27 +432,18 @@
 // ===========================================================================
 // EDIT HERE. Change the date and the points, save, and reshare the page.
 // ===========================================================================
-const LAST_UPDATED = "Dec 28, 2026";
+// No longer hand-edited: the header shows when the standings were last read.
 // The Airtable form that receives claims. Submissions land in the Points log
 // table as Pending. No login needed, and no Airtable key lives in this page.
 const AIRTABLE_FORM = "https://airtable.com/appX2hJwzpaEYzel4/shrrXAnNoeJHsujGq";
 
-const MEMBERS = [
-  { name: "Jay",      school: "FOIA",            points: 0, latest: "" },
-  { name: "Joshua S", school: "Grand Valley",    points: 0, latest: "" },
-  { name: "Dahlia",   school: "General",         points: 0,  latest: "" },
-  { name: "Henry",    school: "MSU",             points: 0,  latest: "" },
-  { name: "Soren",    school: "Northern Mich",   points: 0,  latest: "" },
-  { name: "Sarah C",  school: "MSU",             points: 0,   latest: "" },
-  { name: "Gavin",    school: "Wayne State",     points: 0,   latest: "" },
-  { name: "Fardin",   school: "Buffalo",         points: 0,   latest: "" },
-  { name: "Iris",     school: "General",         points: 0,   latest: "" },
-  { name: "Noah F",   school: "MSU",             points: 0,   latest: "" },
-  { name: "Noah B",   school: "General",         points: 0,   latest: "" },
-  { name: "Zunirah",  school: "Macomb",          points: 0,   latest: "" },
-  { name: "Dom",      school: "FIU",             points: 0,   latest: "" },
-  { name: "Dash",     school: "General",         points: 0,   latest: "" }
-];
+// Standings are read live from Airtable through the Worker, so nobody edits
+// this file to update points. The Worker holds the Airtable token; this page
+// never sees it and the endpoint is read-only.
+const STANDINGS_URL = "https://unwatched-content-bot.unwatched-content-bot.workers.dev/points";
+
+// Filled in by loadStandings() on page load.
+let MEMBERS = [];
 
 const TASKS = [
   // ---- EVERYONE: counts whatever team you are on -------------------------
@@ -463,19 +457,35 @@ const TASKS = [
   { action: "Send a verified breaking news tip with sources", track: "everyone", pts: 25,  why: "Feeds the daily Substack and rapid response" },
   { action: "Log your hours every week for a full month", track: "everyone", pts: 20,  why: "The hours form is how we see who needs help" },
   { action: "Run /join in Discord and book your onboarding call", track: "everyone", pts: 10,  why: "One-off, and it links you to everything else" },
+  { action: "Sign and return your volunteer agreement", track: "everyone", pts: 10,  why: "One-off. Nothing else can be approved until this is in" },
+  { action: "Catch a mistake in our own published work and flag it", track: "everyone", pts: 35,  why: "Correcting ourselves first is worth more than never being wrong" },
+  { action: "Answer a new member's question in #questions-and-discussion", track: "everyone", pts: 10,  why: "The people who answer are why anyone stays" },
+  { action: "Write up what was decided in a meeting you attended", track: "everyone", pts: 15,  why: "A decision nobody wrote down gets made again next month" },
+  { action: "Photograph a camera or reader from public space and log where it is", track: "everyone", pts: 20,  why: "Builds the map. Public sidewalks only — never trespass or argue with anyone" },
 
   // ---- FOIA & DATA -------------------------------------------------------
   { action: "Log a request in the FOIA table with agency and deadline", track: "data", pts: 15, why: "An untracked request is a request nobody chases" },
   { action: "Chase a late or denied request", track: "data", pts: 20, why: "Most records arrive because somebody followed up" },
+  { action: "Appeal a denial in writing", track: "data", pts: 60, why: "Agencies deny by reflex, and appeals work more often than people think" },
+  { action: "Get a fee waiver granted on a records request", track: "data", pts: 40, why: "Fees are how agencies price us out. Beating one is reusable" },
   { action: "Turn records into a chart or slide a writer can use", track: "data", pts: 45, why: "Front-end data work the whole org draws on" },
   { action: "Fact-check a script or Substack before it goes out", track: "data", pts: 30, why: "Nobody checks their own work" },
   { action: "Add a claim to the content sources table with its original source", track: "data", pts: 10, why: "This is the record that lets us prove a number later" },
+  { action: "Find what a surveillance contract actually cost and source the figure", track: "data", pts: 45, why: "The price is the part that moves a council member" },
+  { action: "Map every ALPR camera in one city from public records", track: "data", pts: 90, why: "The single most useful thing a data person can hand a reporter" },
+  { action: "Check a vendor's public claims against what the records say", track: "data", pts: 55, why: "The gap between the sales pitch and the audit log is the story" },
+  { action: "Build a FOIA template for an agency type nobody has tried yet", track: "data", pts: 50, why: "Written once, used by every chapter after you" },
+  { action: "Document a records retention or disclosure violation", track: "data", pts: 70, why: "A process failure is often more actionable than the records" },
 
   // ---- WRITING -----------------------------------------------------------
   { action: "Write a script for a content creator", track: "writing", pts: 40, why: "Creators film from scripts, not from topics" },
   { action: "Write a letter to the editor or a local op-ed", track: "writing", pts: 60, why: "Reaches people who will never see the Substack" },
   { action: "Edit and return another writer's draft within 48 hours", track: "writing", pts: 25, why: "Editing is work, and it unblocks someone else" },
   { action: "Put a source link beside every fact in your draft", track: "writing", pts: 10, why: "Makes the fact-check take minutes instead of hours" },
+  { action: "Turn a 40-page contract into 400 words anyone can follow", track: "writing", pts: 55, why: "The translation is the whole job" },
+  { action: "Write about surveillance on your own campus, in your own voice", track: "writing", pts: 50, why: "First-person from a student lands differently than analysis" },
+  { action: "Draft a public comment other people can adapt and submit", track: "writing", pts: 45, why: "One draft becomes forty comments in the record" },
+  { action: "Write a headline that gets used", track: "writing", pts: 10, why: "Small, and it decides whether any of the rest gets read" },
 
   // ---- CONTENT & GRAPHICS ------------------------------------------------
   { action: "Graphic delivered in under 12 hours", track: "content", pts: 40, why: "Fastest bracket on the 24-hour clock" },
@@ -485,18 +495,31 @@ const TASKS = [
   { action: "Repost Unwatched on your story without being asked", track: "content", pts: 10, why: "Organic reach costs nothing" },
   { action: "Share a clip or Substack link in an outside group chat", track: "content", pts: 15, why: "Brings new people in — screenshot it" },
   { action: "Build a reusable template other people can use", track: "content", pts: 50, why: "One template saves everyone else an hour" },
+  { action: "Make a carousel that explains one record we obtained", track: "content", pts: 35, why: "Turns a PDF nobody opens into something people share" },
+  { action: "Cut a clip from a council meeting recording", track: "content", pts: 30, why: "The footage is already public and nobody is watching it" },
+  { action: "Design something another chapter picks up and reuses", track: "content", pts: 40, why: "The test of a good asset is whether it travels" },
+  { action: "Add captions and alt text before a post goes up", track: "content", pts: 15, why: "Most people watch on mute, and some cannot see it at all" },
+  { action: "Make the same point work on two platforms with different edits", track: "content", pts: 30, why: "A reposted TikTok does not perform on Instagram" },
 
   // ---- RESEARCH ----------------------------------------------------------
   { action: "Track three to five surveillance bills for your state for a week", track: "research", pts: 50, why: "Bill number, sponsor, status, next hearing" },
   { action: "Write the one-page summary on a bill we decide to act on", track: "research", pts: 45, why: "Only the bills we act on need one" },
   { action: "Build a local contact list: privacy groups, reporters, staffers", track: "research", pts: 30, why: "Contacts are what turn a finding into pressure" },
   { action: "Flag an opening — a hearing, comment period or contract renewal", track: "research", pts: 35, why: "Timing is most of advocacy" },
+  { action: "Find which vendor supplies your city and when the contract renews", track: "research", pts: 60, why: "A renewal date is a deadline we can organise around" },
+  { action: "Read a city budget and find the surveillance line item", track: "research", pts: 55, why: "It is public, it is boring, and almost nobody does it" },
+  { action: "Summarise a court ruling that changes what agencies must disclose", track: "research", pts: 50, why: "Changes what we can ask for and what they must hand over" },
+  { action: "Follow one bill from introduction to vote and report the outcome", track: "research", pts: 65, why: "Start to finish, including the ones we lose" },
+  { action: "Work out which committee members actually decide a bill", track: "research", pts: 30, why: "Pressure on the wrong person is wasted" },
 
   // ---- PARTNERSHIPS ------------------------------------------------------
   { action: "Connect Unwatched with a journalist, lawyer or organization", track: "partners", pts: 50, why: "New allies and new guest leads" },
   { action: "Get a reporter or researcher to actually use our data", track: "partners", pts: 75, why: "The whole point of collecting it" },
   { action: "Set up a collab with another creator or group", track: "partners", pts: 60, why: "Content partnerships, agreed with the team first" },
   { action: "Bring a funding lead to Esosa", track: "partners", pts: 40, why: "Esosa handles grants and anything involving money" },
+  { action: "Get another organization to co-sign a letter or statement", track: "partners", pts: 55, why: "Names beside ours change how a letter is read" },
+  { action: "Book a Sunday guest who says yes", track: "partners", pts: 45, why: "Booking is the hard part, not recording" },
+  { action: "Check in with a partner months after the first conversation", track: "partners", pts: 25, why: "This is the step everyone skips, and it is the whole job" },
 
   // ---- COLLEGE CHAPTERS --------------------------------------------------
   { action: "Launch a new college chapter: three members and a first meeting", track: "college", pts: 150, why: "The biggest single move on the board" },
@@ -504,13 +527,17 @@ const TASKS = [
   { action: "Get a student org or the campus paper to cover your work", track: "college", pts: 65, why: "Campus visibility and coalition support" },
   { action: "Hold an interest meeting and report the sign-ups", track: "college", pts: 45, why: "How a contact list becomes a chapter" },
   { action: "Keep your campus's student-group rules record current", track: "college", pts: 20, why: "Stops a chapter breaking a rule nobody read" },
+  { action: "File a records request to your own public university", track: "college", pts: 70, why: "Public universities are agencies too, and students have standing" },
+  { action: "Get your student government to pass a resolution", track: "college", pts: 120, why: "A real institutional win, and it travels to other campuses" },
+  { action: "Hand your chapter over properly before you graduate", track: "college", pts: 60, why: "Most campus groups die at graduation. Yours does not have to" },
 
   // ---- DEDUCTIONS --------------------------------------------------------
   { action: "Graphic past 24 hours with no extension asked for", track: "penalty", pts: -15, why: "Holds up scheduled posts" },
   { action: "Missed a deadline without telling anyone first", track: "penalty", pts: -25, why: "Ask before the deadline and this never applies" },
   { action: "Unexcused absence from a required meeting", track: "penalty", pts: -20, why: "Tell Sarah, Grace or Esosa ahead of time" },
   { action: "Posted an unverified claim without a fact-check", track: "penalty", pts: -15, why: "Our credibility is the whole product" },
-  { action: "Published a number with no source in the sources table", track: "penalty", pts: -20, why: "A number we cannot trace is a number we cannot defend" }
+  { action: "Published a number with no source in the sources table", track: "penalty", pts: -20, why: "A number we cannot trace is a number we cannot defend" },
+  { action: "Took internal discussion outside the org", track: "penalty", pts: -40, why: "Sources and members trust us with things. That has to hold" }
 ];
 
 const TRACK_LABEL = {
@@ -524,7 +551,8 @@ const TRACK_LABEL = {
   penalty:  { text: "Deduction",  cls: "t-penalty" }
 };
 
-document.getElementById("last-updated").textContent = LAST_UPDATED;
+const updatedEl = document.getElementById("last-updated");
+updatedEl.textContent = "loading...";
 
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
 
@@ -557,17 +585,25 @@ function getTier(p){
   if (p >= 50)  return "FOIA Fighter";
   return "Records Rookie";
 }
-function getZone(rank){
+function getZone(rank, points){
+  // Nobody holds a prize place on zero points, however few people have scored.
+  if (points <= 0) return { label: "Climbing", cls: "zone-climb" };
   if (rank <= 3) return { label: "DC trip", cls: "zone-dc" };
   if (rank <= 5) return { label: "Runner-up", cls: "zone-top5" };
   return { label: "Climbing", cls: "zone-climb" };
 }
 
+function lbMessage(text){
+  document.getElementById("lb-body").innerHTML =
+    `<tr><td colspan="7" class="muted" style="padding:1.1rem;">${esc(text)}</td></tr>`;
+}
+
 function renderLeaderboard(){
+  if (!MEMBERS.length) { lbMessage("Nobody is on the board yet."); return; }
   const sorted = [...MEMBERS].sort((a, b) => b.points - a.points);
   document.getElementById("lb-body").innerHTML = sorted.map((m, i) => {
     const rank = i + 1;
-    const zone = getZone(rank);
+    const zone = getZone(rank, m.points);
     return `<tr>
       <td><span class="rank ${rank <= 3 ? "top" : ""}">${rank}</span></td>
       <td><strong>${esc(m.name)}</strong></td>
@@ -605,7 +641,7 @@ function chosenPoints(){
   return o ? o.dataset.pts : "";
 }
 function summary(){
-  return `Unwatched points claim\nName: ${val("pf-name")}\nCampus/track: ${val("pf-school")}\n`
+  return `Unwatched points claim\nName: ${claimName()}\nCampus/track: ${val("pf-school")}\n`
        + `Did: ${pfTask.value} (+${chosenPoints()})\nProof: ${val("pf-proof")}`;
 }
 
@@ -613,7 +649,7 @@ function summary(){
 // so nobody can mark their own claim Approved.
 function airtableLink(){
   const p = new URLSearchParams();
-  p.set("prefill_Name", val("pf-name"));
+  p.set("prefill_Name", claimName());
   p.set("prefill_Campus or track", val("pf-school"));
   p.set("prefill_What they did", pfTask.value);
   p.set("prefill_Points claimed", chosenPoints());
@@ -629,7 +665,6 @@ function refreshLink(){
   document.getElementById(id).addEventListener("input", refreshLink);
   document.getElementById(id).addEventListener("change", refreshLink);
 });
-refreshLink();
 
 document.getElementById("go-airtable").addEventListener("click", () => {
   proofMsg.textContent = "Airtable is opening in a new tab. Check the details, attach a screenshot if you have one, and press Submit there — it is not sent until you do.";
@@ -648,8 +683,60 @@ document.getElementById("copy-proof").addEventListener("click", () => {
 
 document.getElementById("proof-form").addEventListener("submit", e => e.preventDefault());
 
+/* ---- the name picker ----
+   Picking from the roster is what makes points land on the right person:
+   a typed name that does not match is counted as a separate person. */
+const pfWho      = document.getElementById("pf-who");
+const pfNameWrap = document.getElementById("pf-name-wrap");
+const OTHER = "__other__";
+
+function fillPicker(){
+  const names = [...MEMBERS].map(m => m.name).sort((a, b) => a.localeCompare(b));
+  pfWho.innerHTML =
+    `<option value="">Pick your name...</option>` +
+    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("") +
+    `<option value="${OTHER}">My name is not on this list</option>`;
+}
+
+pfWho.addEventListener("change", () => {
+  const other = pfWho.value === OTHER;
+  pfNameWrap.style.display = other ? "flex" : "none";
+  if (other) document.getElementById("pf-name").focus();
+  refreshLink();
+});
+
+// The name sent to Airtable: the picked one, or the typed one for someone new.
+function claimName(){
+  return pfWho.value && pfWho.value !== OTHER ? pfWho.value : val("pf-name");
+}
+
+refreshLink();
+
+/* ---- live standings ---- */
+async function loadStandings(){
+  try {
+    const res = await fetch(STANDINGS_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    MEMBERS = Array.isArray(data.members) ? data.members : [];
+    renderLeaderboard();
+    fillPicker();
+    updatedEl.textContent = new Date(data.updated).toLocaleString(undefined, {
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+    });
+  } catch (err) {
+    console.error("Standings failed to load:", err);
+    lbMessage("The standings could not be loaded just now. Refresh in a minute \u2014 submitting proof still works.");
+    updatedEl.textContent = "unavailable";
+    pfWho.innerHTML = `<option value="${OTHER}">Type your name below</option>`;
+    pfWho.value = OTHER;
+    pfNameWrap.style.display = "flex";
+  }
+}
+
 renderTasks("all");
-renderLeaderboard();
+lbMessage("Loading the standings...");
+loadStandings();
 </script>
 </body>
 </html>
